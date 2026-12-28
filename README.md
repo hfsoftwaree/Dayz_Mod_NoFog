@@ -1,6 +1,6 @@
-# 🌫️ HF NoFog – Remoção de Neblina por Mapa para DayZ
+# 🌫️ HF NoFog – Controle de Neblina por Mapa para DayZ
 
-Mod para **DayZ Standalone** que permite **desativar a neblina mapa a mapa** através de um arquivo JSON, sem precisar editar scripts nem reempacotar o mod. Também substitui a **textura do mapa aberto** em alguns mapas.
+Mod para **DayZ Standalone** que permite **remover ou restaurar a neblina mapa a mapa** por um arquivo JSON, com o servidor ligado, sem editar scripts nem reempacotar o mod. Também substitui a **textura do mapa aberto** em alguns mapas.
 
 ---
 
@@ -13,10 +13,11 @@ Mod para **DayZ Standalone** que permite **desativar a neblina mapa a mapa** atr
 
 ## ✨ Funcionalidades
 
-- 🌫️ **Remoção de neblina:** zera a neblina comum e a neblina volumétrica
-- 🗺️ **Controle por mapa:** cada mapa é ligado ou desligado separadamente
-- ⚙️ **Configuração por JSON**, criada automaticamente na primeira execução
-- ➕ **Detecção do mapa atual:** se o mapa não estiver na lista, ele é adicionado
+- 🌫️ **Remoção de neblina:** neblina comum e neblina volumétrica
+- 🔄 **Aplicação sem reinício:** o JSON é relido a cada 10 segundos
+- ↩️ **Restauração:** ao desativar, voltam os valores guardados antes da remoção
+- 🗺️ **Controle por mapa**
+- ➕ **Lista sempre completa:** mapas que faltam, inclusive o atual, são adicionados como `0`
 - 🛡️ **Proteção do arquivo:** um JSON com erro não é sobrescrito
 - 🖼️ **Texturas de mapa** personalizadas
 - 🧩 Usa `modded class`, sem substituir arquivos do jogo
@@ -27,15 +28,15 @@ Mod para **DayZ Standalone** que permite **desativar a neblina mapa a mapa** atr
 
 | Método | Comportamento |
 |---|---|
-| `OnInit()` | Carrega a configuração e, se o mapa atual estiver ativado, agenda a remoção da neblina |
-| `HFLoadNoFog()` | Lê o `Config.json`, adiciona os mapas que faltam e salva o arquivo |
-| `HFFindMap()` | Procura um mapa na lista, sem diferenciar maiúsculas de minúsculas |
-| `HFMapEnabled()` | Verifica se o mapa atual está com `SemNeblina` ativado e registra o nome do mapa no log |
-| `HFApplyNoFog()` | Zera os limites e o valor da neblina, além da densidade da neblina volumétrica |
+| `OnInit()` | Agenda a primeira leitura e as leituras periódicas |
+| `HFAtualizar()` | Lê o `Config.json`, completa a lista e remove ou restaura a neblina do mapa atual |
+| `HFGuardar()` | Guarda os valores do clima antes da remoção |
+| `HFRemover()` | Aplica os valores sem neblina |
+| `HFRestaurar()` | Devolve os valores guardados |
 
-A remoção é aplicada **5 segundos** após a inicialização e reaplicada a cada **60 segundos**.
+A primeira leitura acontece cerca de **5 segundos** após a inicialização. Depois, o arquivo é relido a cada **10 segundos**, e a remoção é reaplicada enquanto estiver ativada.
 
-> Apenas a neblina é alterada. Chuva, nuvens e temperatura continuam como estavam.
+> O mod altera apenas a neblina. Chuva, nuvens e temperatura não são modificadas por ele.
 
 ---
 
@@ -65,11 +66,13 @@ $profile:HF\NoFog\Config.json
 | Campo | Descrição |
 |---|---|
 | `Mapa` | Nome interno do mundo |
-| `SemNeblina` | `1` remove a neblina; `0` mantém o clima original |
+| `SemNeblina` | `1` remove a neblina; `0` mantém ou restaura o clima |
 
-> ⚠️ **Todos os mapas vêm desativados.** Altere `SemNeblina` para `1` no mapa desejado e **reinicie o servidor**.
+> ⚠️ **Todos os mapas vêm desativados.** Altere para `1` no mapa desejado e salve. A mudança é aplicada em até 10 segundos.
 
-Se o JSON tiver erro, o mod não altera a neblina e registra no log uma mensagem começando com `[HF_NoFog]`.
+- Entradas apagadas são recriadas com `0`.
+- Um campo `SemNeblina` apagado é regravado na próxima inicialização.
+- Se o JSON tiver erro, o mod mantém o estado atual e registra `[HF_NoFog] Erro no Config.json` no log.
 
 ---
 
@@ -91,9 +94,9 @@ As texturas são definidas no `config.cpp` e **não dependem** do `Config.json`.
 ## 🚀 Instalação
 
 1. Empacote o addon com o prefixo `zhfbrpack\NoFog`.
-2. Carregue o mod com `-mod=` no servidor e nos clientes, para que os jogadores vejam as texturas de mapa.
-3. Inicie o servidor uma vez para gerar o `Config.json`.
-4. Ative os mapas desejados e reinicie.
+2. Carregue o mod com `-mod=` no servidor e nos clientes.
+3. Inicie o servidor para gerar o `Config.json`.
+4. Ative os mapas desejados e salve o arquivo.
 
 ---
 
@@ -104,10 +107,8 @@ NoFog/
 ├── config.cpp
 └── scripts/
     └── 5_Mission/
-        └── MissionServer.c
+        └── NoFog.c
 ```
-
-> Ajuste os nomes conforme os arquivos reais do seu projeto.
 
 ---
 
@@ -116,7 +117,7 @@ NoFog/
 - Enforce Script (DayZ)
 - `JsonFileLoader` para persistência
 - `modded class`
-- `CallQueue` para reaplicação periódica
+- `CallQueue` para leitura e reaplicação periódicas
 
 ---
 

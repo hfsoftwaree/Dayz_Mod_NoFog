@@ -19,7 +19,7 @@ class CfgMods
         {
             class missionScriptModule
             {
-                files[] = {"zhfbrpack/NoFog/scripts/5_Mission"};
+                files[] = {"NoFog/scripts/5_Mission"};
             };
         };
     };
@@ -38,11 +38,11 @@ class CfgWorlds
     {
         mapTextureOpened = "DayOne\DayOne\data\enoch_4k_co.paa";
     };
-	class Nasdara: CAWorld
+    class Nasdara: CAWorld
     {
         mapTextureOpened = "DayOne\DayOne\data\nasdara_4k_co.paa";
     };
-	class Sakhal: CAWorld
+    class Sakhal: CAWorld
     {
         mapTextureOpened = "DayOne\DayOne\data\sakhal_4k_co.paa";
     };
@@ -50,7 +50,7 @@ class CfgWorlds
     {
         mapTextureOpened = "Banov\Banov\data\map_BANOV_co.paa";
     };
-	class DeerIsle: CAWorld
+    class DeerIsle: CAWorld
     {
         mapTextureOpened = "Banov\Banov\data\map_deerisle_co.paa";
     };
