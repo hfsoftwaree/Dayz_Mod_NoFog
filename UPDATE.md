@@ -1,5 +1,46 @@
 # Atualização – HF NoFog
 
+## update_v2
+
+## Resumo
+
+Corrige a remoção e a restauração da neblina, e o mod passa a ser necessário somente no servidor.
+
+## Adicionado
+
+- Novo ciclo de clima após restaurar, para o jogo recalcular a neblina.
+- Reenvio dos valores 3 e 15 segundos após a restauração (`HFReenviar()`).
+- Tratamento de sobras de uma remoção anterior após reiniciar o servidor.
+- Linha de diagnóstico no log a cada 10 segundos.
+
+## Alterado
+
+- A densidade de altura da neblina volumétrica sem neblina voltou de `1.0` para `0.0`.
+- O prefixo do addon passou a ser `ZHF_NoFog\NoFog`.
+- O mod passa a ser carregado apenas no servidor (`-servermod=`).
+
+## Corrigido
+
+- Comportamento invertido observado em Livonia e Nasdara.
+- Neblina que só voltava para o jogador depois de reconectar.
+- Restauração que podia manter o clima zerado após reiniciar com `SemNeblina` em `1`.
+
+## Removido
+
+- Bloco `CfgWorlds` do `config.cpp`, incluindo as texturas personalizadas do mapa aberto.
+
+## Como atualizar
+
+1. Substitua o `config.cpp` e o script `scripts/5_Mission/NoFog.c`.
+2. Empacote o PBO com o novo prefixo.
+3. No servidor, carregue o mod com `-servermod=` e retire-o do `-mod=`.
+4. Os jogadores podem remover o mod.
+5. Remova o antigo `nofogbanov`, se ainda estiver carregado.
+
+O formato do `Config.json` não mudou, então o arquivo existente pode ser mantido.
+
+---
+
 ## update_v1
 
 ## Resumo
